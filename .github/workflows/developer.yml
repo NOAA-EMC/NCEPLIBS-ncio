@@ -1,7 +1,6 @@
 # This is a GitHub CI workflow for the NCEPLIBS-ncio project.
 #
-# This workflow runs the developer build, with code coverage and
-# documentation build.
+# This workflow runs the developer build with code coverage.
 #
 # Ed Hartnett 1/12/23
 name: developer
@@ -37,7 +36,7 @@ jobs:
     - name: install-dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install libopenmpi-dev doxygen gcovr
+        sudo apt-get install libopenmpi-dev gcovr
 
     - name: cache-netcdf
       id: cache-netcdf
@@ -94,7 +93,7 @@ jobs:
         cd ncio
         mkdir build
         cd build
-        cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_DOCS=Yes -DCMAKE_PREFIX_PATH='~;~/netcdf' -DCMAKE_Fortran_FLAGS="-g -fprofile-arcs -ftest-coverage -O0 -Werror -Wall" ..
+        cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH='~;~/netcdf' -DCMAKE_Fortran_FLAGS="-g -fprofile-arcs -ftest-coverage -O0 -Werror -Wall" ..
         make -j2 VERBOSE=1
     
     - name: test
