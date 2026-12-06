@@ -14,6 +14,9 @@ project(ncio
 if(CMAKE_Fortran_COMPILER_ID STREQUAL "NVHPC")
   message(WARNING "NVHPC compiler support is experimental and is not officially supported.")
 endif()
+if(CMAKE_Fortran_COMPILER_ID STREQUAL "Flang")
+  message(WARNING "Flang compiler support is experimental and is not officially supported.")
+endif()
 
 include(GNUInstallDirs)
 
