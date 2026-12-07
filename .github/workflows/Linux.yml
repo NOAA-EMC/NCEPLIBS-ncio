@@ -33,7 +33,7 @@ jobs:
 
     - name: install-dependencies
       run: |
-        sudo apt-get install libopenmpi-dev
+        sudo apt update && sudo apt-get install libopenmpi-dev
 
     - name: cache-netcdf
       id: cache-netcdf
