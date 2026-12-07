@@ -78,6 +78,12 @@ jobs:
         make install   
        
     - name: build and test
+      env:
+        OMPI_MCA_plm: isolated
+        OMPI_MCA_btl_vader_single_copy_mechanism: none
+        OMPI_MCA_rmaps_base_oversubscribe: "true"
+        PRTE_MCA_plm: isolated
+        PRTE_MCA_rmaps_default_mapping_policy: ":oversubscribe"
       run: |
         mkdir build && cd build
         cmake -DCMAKE_PREFIX_PATH='~;~/netcdf' -DMPIEXEC_PREFLAGS="--host;localhost:4" ..
