@@ -17,16 +17,13 @@ NCEPLIBS-ncio is part of the
 
 To submit bug reports, feature requests, or other code-related issues
 including installation and usage questions, please create a [GitHub
-issue](https://github.com/NOAA-EMC/NCEPLIBS-ncio/issues). For general
-NCEPLIBS inquiries, contact [Edward
-Hartnett](mailto:edward.hartnett@noaa.gov) (secondary point of contact
-[Alex Richert](mailto:alexander.richert@noaa.gov)).
+issue](https://github.com/NOAA-EMC/NCEPLIBS-ncio/issues). For general NCEPLIBS inquiries, contact [Hang Lei](mailto:hang.lei@noaa.gov) or [Alex Richert](mailto:alexander.richert@noaa.gov). For issues and pull requests in other repositories (e.g., ufs-weather-model) requiring NCEPLIBS team attention, please tag '@NOAA-EMC/nceplibs'.
 
 ## Authors
 
 Jeff Whitaker, Cory Martin
 
-Code manager: [Edward Hartnett](mailto:edward.hartnett@noaa.gov), [Hang Lei](mailto:hang.lei@noaa.gov)
+Code manager: [Hang Lei](mailto:hang.lei@noaa.gov)
 
 ## Prerequisites
 
