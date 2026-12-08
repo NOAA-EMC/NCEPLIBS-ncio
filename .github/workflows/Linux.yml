@@ -16,6 +16,10 @@ on:
     - cron: '0 0 1 * *'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   Linux:
     runs-on: ubuntu-latest
@@ -29,7 +33,7 @@ jobs:
 
     - name: install-dependencies
       run: |
-        sudo apt-get install libopenmpi-dev
+        sudo apt update && sudo apt-get install libopenmpi-dev
 
     - name: cache-netcdf
       id: cache-netcdf
@@ -74,6 +78,12 @@ jobs:
         make install   
        
     - name: build and test
+      env:
+        OMPI_MCA_plm: isolated
+        OMPI_MCA_btl_vader_single_copy_mechanism: none
+        OMPI_MCA_rmaps_base_oversubscribe: "true"
+        PRTE_MCA_plm: isolated
+        PRTE_MCA_rmaps_default_mapping_policy: ":oversubscribe"
       run: |
         mkdir build && cd build
         cmake -DCMAKE_PREFIX_PATH='~;~/netcdf' -DMPIEXEC_PREFLAGS="--host;localhost:4" ..

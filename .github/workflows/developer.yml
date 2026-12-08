@@ -1,7 +1,6 @@
 # This is a GitHub CI workflow for the NCEPLIBS-ncio project.
 #
-# This workflow runs the developer build, with code coverage and
-# documentation build.
+# This workflow runs the developer build with code coverage.
 #
 # Ed Hartnett 1/12/23
 name: developer
@@ -18,6 +17,10 @@ on:
     - cron: '0 0 15 * *'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   developer:
     runs-on: ubuntu-24.04
@@ -33,7 +36,7 @@ jobs:
     - name: install-dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install libopenmpi-dev doxygen gcovr
+        sudo apt-get install libopenmpi-dev gcovr
 
     - name: cache-netcdf
       id: cache-netcdf
@@ -90,7 +93,7 @@ jobs:
         cd ncio
         mkdir build
         cd build
-        cmake -DCMAKE_BUILD_TYPE=Debug -DENABLE_DOCS=Yes -DCMAKE_PREFIX_PATH='~;~/netcdf' -DCMAKE_Fortran_FLAGS="-g -fprofile-arcs -ftest-coverage -O0 -Werror -Wall" ..
+        cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH='~;~/netcdf' -DCMAKE_Fortran_FLAGS="-g -fprofile-arcs -ftest-coverage -O0 -Werror -Wall" ..
         make -j2 VERBOSE=1
     
     - name: test
@@ -100,8 +103,17 @@ jobs:
         ls -l
         gcovr --version
         cp ../src/*.f90 src/CMakeFiles/ncio.dir/.
-        ctest --verbose --output-on-failure --rerun-failed
+        ctest --verbose --output-on-failure --no-tests=error
         gcovr --root .. -v  --html-details --exclude ../tests --exclude CMakeFiles --print-summary -o test-coverage.html
+        cd ..
+        gcovr --root . --gcov-object-directory src --xml-pretty -o coverage.xml build/src/CMakeFiles/ncio.dir
+
+    - name: Save coverage report
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: coverage-report
+        path: ncio/coverage.xml
+        if-no-files-found: error
 
     - uses: actions/upload-artifact@v4
       with:
@@ -109,3 +121,10 @@ jobs:
         path: |
           ncio/build/*.html
           ncio/build/*.css
+
+  validate-coverage:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    needs: developer
+    uses: NOAA-EMC/ci-validate-pr/.github/workflows/validate-coverage.yaml@develop
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
